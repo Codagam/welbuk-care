@@ -1,6 +1,6 @@
-# Receptionist walk-in booking
+# Receptionist / nurse walk-in booking
 
-Receptionist-only desk flow on the Queue tab. Gate: `isReceptionistRole(user, facilityId)` (Practice role slug `receptionist`) **and** `appointment.create` (`useCanBookWalkIn`).
+Desk flow on the Queue tab for receptionists and nurses. Gate: `isWalkInDeskRole(user, facilityId)` (a `receptionist` or `nurse` role at the current facility) **and** `appointment.create` (`useCanBookWalkIn`). A nurse sees the button only when their role has the Appointments create permission; turning it off in Practice's Permissions tab hides it again. The `/walk-in` page itself checks the role only and redirects anyone else to `/queue`; the server enforces `appointment.create` on the POST.
 
 ## Layout
 

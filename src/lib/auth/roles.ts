@@ -76,10 +76,18 @@ export function isDoctorRole(user: AuthUser | null | undefined): boolean {
   return userRoleKeys(user).includes("doctor");
 }
 
-/** Facility nurse (or nursing) role — not a doctor login. */
-export function isNurseRole(user: AuthUser | null | undefined): boolean {
+/**
+ * Facility nurse (or nursing) role — not a doctor login. When `facilityId` has
+ * an entry in `rolesByFacility`, only that facility's roles count.
+ */
+export function isNurseRole(
+  user: AuthUser | null | undefined,
+  facilityId?: string | null
+): boolean {
   if (!user || isDoctorRole(user)) return false;
-  return userRoleKeys(user).some(
+  const scoped = facilityId ? user.rolesByFacility?.[facilityId] : undefined;
+  const keys = scoped ? scoped.map(normalizeRoleKey) : userRoleKeys(user);
+  return keys.some(
     (key) => key === "nurse" || key.startsWith("nurse_") || key.endsWith("_nurse")
   );
 }
@@ -100,6 +108,17 @@ export function isReceptionistRole(
   return keys.some(
     (key) => key === "receptionist" || key.includes("receptionist")
   );
+}
+
+/**
+ * Desk roles that may open walk-in booking: receptionist or nurse at this
+ * facility. Booking still needs `appointment.create` (see `useCanBookWalkIn`).
+ */
+export function isWalkInDeskRole(
+  user: AuthUser | null | undefined,
+  facilityId?: string | null
+): boolean {
+  return isReceptionistRole(user, facilityId) || isNurseRole(user, facilityId);
 }
 
 /** Display name for greetings: displayName → name → email local-part. */

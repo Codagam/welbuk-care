@@ -68,7 +68,7 @@ interface Props {
 }
 
 /**
- * Receptionist walk-in: mobile → lookup (facility / Welbuk network / new) →
+ * Receptionist / nurse walk-in: mobile → lookup (facility / Welbuk network / new) →
  * OTP where needed → create or link patient → Walk-in appointment.
  */
 export function WalkInBookingPanel({ onBooked, showTitle = true }: Props) {
