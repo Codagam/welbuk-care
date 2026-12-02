@@ -110,17 +110,6 @@ export function isReceptionistRole(
   );
 }
 
-/**
- * Desk roles that may open walk-in booking: receptionist or nurse at this
- * facility. Booking still needs `appointment.create` (see `useCanBookWalkIn`).
- */
-export function isWalkInDeskRole(
-  user: AuthUser | null | undefined,
-  facilityId?: string | null
-): boolean {
-  return isReceptionistRole(user, facilityId) || isNurseRole(user, facilityId);
-}
-
 /** Display name for greetings: displayName → name → email local-part. */
 export function userDisplayName(user: AuthUser | null | undefined): string {
   if (!user) return "";

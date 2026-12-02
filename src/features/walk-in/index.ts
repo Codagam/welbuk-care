@@ -1,2 +1,2 @@
 export { WalkInBookingPanel } from "./components/WalkInBookingPanel";
-export { useCanBookWalkIn } from "./useCanBookWalkIn";
+export { useCanBookWalkIn, useWalkInAccess } from "./useCanBookWalkIn";

@@ -1,19 +1,31 @@
 import { Redirect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { Screen, TopBar } from "@/ui";
-import { isWalkInDeskRole } from "@/lib/auth/roles";
-import { useAuthUser, useFacilityId } from "@/lib/auth/store";
-import { WalkInBookingPanel } from "@/features/walk-in";
+import { ActivityIndicator, View } from "react-native";
 
-/** Receptionist / nurse walk-in booking — opened from the Queue header button. */
+import { Screen, TopBar } from "@/ui";
+import { WalkInBookingPanel, useWalkInAccess } from "@/features/walk-in";
+
+/**
+ * Walk-in booking for any login holding `appointment.create` — opened from the
+ * Queue header button. Waits for permissions before deciding, so a slow
+ * permissions load never bounces a permitted user back to the queue.
+ */
 export default function WalkInScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const user = useAuthUser();
-  const facilityId = useFacilityId();
+  const { canBook, isResolved } = useWalkInAccess();
 
-  if (!isWalkInDeskRole(user, facilityId)) return <Redirect href="/queue" />;
+  if (!isResolved) {
+    return (
+      <Screen bgClassName="bg-white">
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator color="#FD006A" />
+        </View>
+      </Screen>
+    );
+  }
+  if (!canBook) return <Redirect href="/queue" />;
 
   return (
     <Screen bgClassName="bg-white">

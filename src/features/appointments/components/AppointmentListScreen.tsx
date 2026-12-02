@@ -499,6 +499,8 @@ export function AppointmentListScreen() {
             ) : null}
           </View>
 
+          {isDoctorLogin || canBookWalkIn ? (
+            <View className="shrink-0 flex-row items-start gap-3">
           {isDoctorLogin ? (
             <View className="shrink-0 items-end gap-1.5 pt-0.5">
               <Pressable
@@ -525,7 +527,8 @@ export function AppointmentListScreen() {
                 Notify reception when ready
               </Text>
             </View>
-          ) : canBookWalkIn ? (
+          ) : null}
+          {canBookWalkIn ? (
             <View className="shrink-0 items-end gap-1.5 pt-0.5">
               <Pressable
                 accessibilityRole="button"
@@ -547,6 +550,8 @@ export function AppointmentListScreen() {
               >
                 {t("walkIn.bookHint")}
               </Text>
+            </View>
+          ) : null}
             </View>
           ) : null}
         </View>

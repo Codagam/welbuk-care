@@ -1,10 +1,10 @@
-# Receptionist / nurse walk-in booking
+# Walk-in booking
 
-Desk flow on the Queue tab for receptionists and nurses. Gate: `isWalkInDeskRole(user, facilityId)` (a `receptionist` or `nurse` role at the current facility) **and** `appointment.create` (`useCanBookWalkIn`). A nurse sees the button only when their role has the Appointments create permission; turning it off in Practice's Permissions tab hides it again. The `/walk-in` page itself checks the role only and redirects anyone else to `/queue`; the server enforces `appointment.create` on the POST.
+Walk-in booking on the Queue tab for **any login whose role holds `appointment.create`** at the current facility: receptionist, nurse, doctor or admin. There is no role check. Gate: `useCanBookWalkIn` / `useWalkInAccess` (`src/features/walk-in/useCanBookWalkIn.ts`). Turning the Appointments create permission off for a role in Practice's Permissions tab hides the button for that role. The `/walk-in` page waits for permissions to load, then redirects anyone without the permission to `/queue`; the server enforces the same key on the POST.
 
 ## Layout
 
-- The Queue header shows a **Book walk-in** button at the right, below the facility/icon row and next to the "Today's appointments" and welcome text. Doctors see "Next Patient" in that same spot.
+- The Queue header shows a **Book walk-in** button at the right, below the facility/icon row and next to the "Today's appointments" and welcome text. A doctor sees "Next Patient" in that spot, and if they also hold `appointment.create`, **Book walk-in** sits beside it.
 - The button opens a separate page, `/walk-in` (`src/app/(app)/walk-in.tsx`). After a booking succeeds, the page goes back to the list, which then refreshes.
 
 ## Fields
