@@ -1,8 +1,6 @@
 import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -11,7 +9,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 
-import { Button, TextField } from "@/ui";
+import { Button, TextField, useKeyboardOverlap } from "@/ui";
 import { describeError } from "@/lib/api/errors";
 import type { OnboardLookupPatient } from "@/lib/api/endpoints/walk-in";
 import { useFacilityId } from "@/lib/auth/store";
@@ -73,6 +71,7 @@ interface Props {
  */
 export function WalkInBookingPanel({ onBooked, showTitle = true }: Props) {
   const { t } = useTranslation();
+  const keyboard = useKeyboardOverlap();
   const facilityId = useFacilityId();
 
   const [mobileRaw, setMobileRaw] = useState("");
@@ -210,12 +209,17 @@ export function WalkInBookingPanel({ onBooked, showTitle = true }: Props) {
   const summaryKind = lookup.isSuccess ? kind ?? kindForMatches(matches) : null;
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    // Keyboard: Android pads by the measured overlap (edge-to-edge — the
+    // window doesn't resize); iOS lets the ScrollView inset itself.
+    <View
+      ref={keyboard.ref}
       className="flex-1"
+      style={{ paddingBottom: keyboard.overlap }}
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={{
           padding: 16,
           paddingBottom: 40,
@@ -422,7 +426,7 @@ export function WalkInBookingPanel({ onBooked, showTitle = true }: Props) {
           icon={<Ionicons name="walk-outline" size={18} color="#fff" />}
         />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

@@ -5,6 +5,7 @@ export type {
   AppAlertTone,
 } from "./AppAlert";
 export { AppModal } from "./AppModal";
+export { useKeyboardOverlap } from "./useKeyboardOverlap";
 export type { AppModalProps } from "./AppModal";
 export {
   AppStatusBar,

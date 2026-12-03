@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { Button, Screen, TopBar } from "@/ui";
+import { Button, Screen, TopBar, useKeyboardOverlap } from "@/ui";
 import { SectionChrome } from "@/features/consult/components/SectionChrome";
 import { useCanAccessInpatient } from "@/features/permissions/hooks";
 import { describeError } from "@/lib/api/errors";
@@ -43,6 +43,7 @@ export function StayDetailScreen() {
     "ip-ward"
   );
   const scrollRef = useRef<ScrollView>(null);
+  const keyboard = useKeyboardOverlap();
   const offsets = useRef<Record<string, number>>({});
   const skipScrollSync = useRef(false);
 
@@ -196,9 +197,16 @@ export function StayDetailScreen() {
         </ScrollView>
       </View>
 
+      {/* Android pads by the measured keyboard overlap; iOS uses scroll insets. */}
+      <View
+        ref={keyboard.ref}
+        className="flex-1"
+        style={{ paddingBottom: keyboard.overlap }}
+      >
       <ScrollView
         ref={scrollRef}
         className="flex-1"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={{
           paddingHorizontal: 16,
           paddingTop: 16,
@@ -246,6 +254,7 @@ export function StayDetailScreen() {
           </SectionChrome>
         </View>
       </ScrollView>
+      </View>
     </Screen>
   );
 }

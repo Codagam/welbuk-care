@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Keyboard, Pressable, ScrollView, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-import { AppModal, Button, TextField } from "@/ui";
+import { AppModal, Button, TextField, useKeyboardOverlap } from "@/ui";
 import { describeError } from "@/lib/api/errors";
 import { useSaveVitals } from "../hooks";
 import {
@@ -44,6 +44,7 @@ export function VitalsEditSheet({
     initialVitalsToForm(initialVitals)
   );
   const [error, setError] = useState<string | null>(null);
+  const keyboard = useKeyboardOverlap();
 
   useEffect(() => {
     if (!open) return;
@@ -86,7 +87,15 @@ export function VitalsEditSheet({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <View className="flex-1 bg-white">
+      {/*
+        Keyboard: Android pads by the measured overlap (window doesn't resize
+        in a translucent modal); iOS uses the ScrollView's keyboard insets.
+      */}
+      <View
+        ref={keyboard.ref}
+        className="flex-1 bg-white"
+        style={{ paddingBottom: keyboard.overlap }}
+      >
         <View className="flex-row items-center justify-between border-b border-neutral-200 px-4 py-3">
           <Text className="text-lg font-semibold text-neutral-900">
             Edit vitals
@@ -99,7 +108,8 @@ export function VitalsEditSheet({
         <ScrollView
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={{ padding: 16 }}
+          automaticallyAdjustKeyboardInsets
+          contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
         >
           <Pressable
             onPress={Keyboard.dismiss}
